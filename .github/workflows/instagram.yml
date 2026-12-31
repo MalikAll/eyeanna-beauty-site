@@ -1,0 +1,25 @@
+name: Update Instagram feed
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Fetch Instagram media
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+        run: node scripts/fetch-instagram.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "eyeanna-feed-bot"
+          git config user.email "actions@github.com"
+          git add instagram.json
+          git diff --cached --quiet || git commit -m "Update Instagram feed"
+          git push
